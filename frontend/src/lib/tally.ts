@@ -32,18 +32,26 @@ export interface UnanimousPreview {
   approved: boolean;
 }
 
+// One row of the +1 / +0 / -0 / -1 breakdown.
+export interface VoteCounts {
+  plus1: number;
+  plus0: number;
+  minus0: number;
+  minus1: number;
+}
+
 export interface MajorityPreview {
   kind: "majority_approval";
-  binding: { plus1: number; plus0: number; minus0: number; minus1: number };
-  nonbinding: { plus1: number; plus0: number; minus0: number; minus1: number };
+  binding: VoteCounts;
+  nonbinding: VoteCounts;
   minBindingPlus1: number;
   approved: boolean;
 }
 
 export interface SimpleMajorityPreview {
   kind: "simple_majority";
-  binding: { plus1: number; plus0: number; minus0: number; minus1: number };
-  nonbinding: { plus1: number; plus0: number; minus0: number; minus1: number };
+  binding: VoteCounts;
+  nonbinding: VoteCounts;
   approved: boolean;
 }
 
