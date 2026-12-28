@@ -8,6 +8,7 @@
   } from "../lib/status";
   import { pushToast } from "../lib/stores";
   import ExpandableComment from "./ExpandableComment.svelte";
+  import VoteCountTable from "./VoteCountTable.svelte";
 
   export let question: Question;
   export let responses: StoredResponse[];
@@ -21,6 +22,10 @@
   // Voting is over, but nobody has resolved or withdrawn yet: the tally
   // is still provisional, though no further responses can change it.
   $: pendingResolution = isPendingResolution(question, deadlinePassed);
+
+  // The counts stop being provisional once the question is resolved.
+  $: tallyCaption =
+    question.status === "open" ? "Provisional vote tally" : "Vote tally";
 
   async function copyPermalink() {
     if (!question.permalink) return;
@@ -100,26 +105,11 @@
         {tally.bindingPlus1} / {tally.minBindingPlus1} required.
       </div>
     {:else if tally.kind === "majority_approval"}
-      <div class="row g-3">
-        <div class="col-md-6">
-          <div class="small text-muted">Binding</div>
-          <div class="d-flex gap-3">
-            <span><code class="code-inline">+1</code> {tally.binding.plus1}</span>
-            <span><code class="code-inline">+0</code> {tally.binding.plus0}</span>
-            <span><code class="code-inline">-0</code> {tally.binding.minus0}</span>
-            <span><code class="code-inline">-1</code> {tally.binding.minus1}</span>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="small text-muted">Non-binding</div>
-          <div class="d-flex gap-3 text-muted">
-            <span><code class="code-inline">+1</code> {tally.nonbinding.plus1}</span>
-            <span><code class="code-inline">+0</code> {tally.nonbinding.plus0}</span>
-            <span><code class="code-inline">-0</code> {tally.nonbinding.minus0}</span>
-            <span><code class="code-inline">-1</code> {tally.nonbinding.minus1}</span>
-          </div>
-        </div>
-      </div>
+      <VoteCountTable
+        binding={tally.binding}
+        nonbinding={tally.nonbinding}
+        caption={tallyCaption}
+      />
       <div
         class="small mt-2"
         class:text-success={tally.binding.plus1 >= tally.minBindingPlus1 &&
@@ -135,26 +125,11 @@
         outnumber binding <code class="code-inline">-1</code>.
       </div>
     {:else if tally.kind === "simple_majority"}
-      <div class="row g-3">
-        <div class="col-md-6">
-          <div class="small text-muted">Binding</div>
-          <div class="d-flex gap-3">
-            <span><code class="code-inline">+1</code> {tally.binding.plus1}</span>
-            <span><code class="code-inline">+0</code> {tally.binding.plus0}</span>
-            <span><code class="code-inline">-0</code> {tally.binding.minus0}</span>
-            <span><code class="code-inline">-1</code> {tally.binding.minus1}</span>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="small text-muted">Non-binding</div>
-          <div class="d-flex gap-3 text-muted">
-            <span><code class="code-inline">+1</code> {tally.nonbinding.plus1}</span>
-            <span><code class="code-inline">+0</code> {tally.nonbinding.plus0}</span>
-            <span><code class="code-inline">-0</code> {tally.nonbinding.minus0}</span>
-            <span><code class="code-inline">-1</code> {tally.nonbinding.minus1}</span>
-          </div>
-        </div>
-      </div>
+      <VoteCountTable
+        binding={tally.binding}
+        nonbinding={tally.nonbinding}
+        caption={tallyCaption}
+      />
       <div
         class="small mt-2"
         class:text-success={tally.binding.plus1 > tally.binding.minus1}

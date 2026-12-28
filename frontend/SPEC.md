@@ -133,6 +133,7 @@ frontend/
     │   ├── ResponseOptionEditor.svelte  # discriminated-union builder
     │   ├── ResponseForm.svelte # voter-side response submission
     │   ├── TallyPanel.svelte   # live tally summary on the detail page
+    │   ├── VoteCountTable.svelte    # binding/non-binding vote counts as a table
     │   ├── ResponseTimeline.svelte # response history; rolls up superseded responses
     │   ├── ResponseRow.svelte       # one response row (voter, value, comment, time)
     │   ├── CountdownBadge.svelte    # closes_at -> "2d 14h" badge
@@ -720,10 +721,10 @@ content depends on `question.status`:
   clear that this is a preview ("Provisional tally; not yet
   resolved") and shows a per-`approval_type` breakdown:
   - `unanimous_approval`: "No veto" or "Vetoed by <uid>: <comment>"
-  - `majority_approval`: binding +1 / 0 / -1 counts, with
-    non-binding counts in a muted secondary line. Flagged when
-    binding +1 < 3 or binding +1 ≤ binding -1.
-  - `simple_majority`: same binding/non-binding counts layout as
+  - `majority_approval`: the binding and non-binding +1 / +0 / -0 /
+    -1 counts in a `<VoteCountTable>`, with the non-binding row
+    muted. Flagged when binding +1 < 3 or binding +1 ≤ binding -1.
+  - `simple_majority`: same `<VoteCountTable>` as
     `majority_approval`, but the approval predicate is just
     `binding +1 > binding -1` (no minimum-three-votes floor).
   - `lazy_consensus`: "No objection" or "Objection from <uid>"
@@ -734,6 +735,13 @@ content depends on `question.status`:
   clipboard" button (Font Awesome `fa-clipboard`).
 - **`removed`**: a single line "Withdrawn by <requester> on
   <date>".
+
+`<VoteCountTable>` is a semantic `<table>`, not a `<div>` grid: one
+column per vote value, one row each for binding and non-binding, with
+`<th scope="col">` / `<th scope="row">` headers and a visually hidden
+`<caption>`. Assistive technology then announces every count together
+with its row and column ("Binding, +1, 4"), and the counts line up
+under their headers for sighted readers (Section 508 / WCAG 1.3.1).
 
 The client-side tally is **never** authoritative. The backend's
 resolve action is the source of truth; the panel just gives users
