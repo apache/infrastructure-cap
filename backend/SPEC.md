@@ -2125,23 +2125,28 @@ itself.
 
 ### 11.3 Subject and threading
 
-Subject lines follow `[CAP] <verb> #<question_id>: <title>`, with
-`<verb>` selected from:
+The opening email has the subject `[CAP] Vote #<question_id>: <title>`.
+Every later email has the same subject with `Re: ` in front, like any
+other reply, because the list archive and some mail clients start a new
+thread when the subject changes. The body says what happened. If the
+title is edited, later emails use the new title.
 
-| `event`     | Subject prefix             | Audit-log action     |
-|-------------|----------------------------|----------------------|
-| `created`   | `[CAP] New question`       | `question.create`    |
-| `edited`    | `[CAP] Question updated`   | `question.edit`      |
-| `resolved`  | `[CAP] Question resolved`  | `question.resolve`   |
-| `closed`    | `[CAP] Question withdrawn` | `question.remove`    |
-| `response`  | `[CAP] New response`       | `question.respond`   |
+| `event`     | Audit-log action     |
+|-------------|----------------------|
+| `created`   | `question.create`    |
+| `edited`    | `question.edit`      |
+| `resolved`  | `question.resolve`   |
+| `closed`    | `question.remove`    |
+| `response`  | `question.respond`   |
 
 All events for the same question share a deterministic threading
-key (`cap-question-<question_id>`). `event = "created"` sets
+key (`cap-<request_id>`), which determines the opening email's
+`Message-ID`. It uses `request_id` because question numbers can start
+again, and two questions must never share a `Message-ID`.
+`event = "created"` sets
 `thread_start = True`; every subsequent event uses the same key as
 `thread_key`, which makes `asfpy.messaging.mail` set an
-`In-Reply-To` header pointing at the original `Message-ID`. The
-list archive therefore renders every event under one thread.
+`In-Reply-To` header pointing at the original `Message-ID`.
 
 ### 11.4 Body
 
