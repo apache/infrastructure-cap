@@ -76,6 +76,7 @@ async def test_create_question_happy_path(app, stub_session, captured_emails):
     assert mail["sender"] == "ASF Contingent Approval Platform <root-asfcap@apache.org>"
     assert mail["recipient"] == "dev@seapony.apache.org"
     assert "Sample question" in mail["subject"]
+    assert "has been opened. VOTE ONLY ON THE CAP WEBSITE." in mail["message"]
     assert mail["thread_start"] is True
 
 

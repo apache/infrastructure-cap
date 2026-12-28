@@ -364,7 +364,8 @@ async def create_question(data: CreateQuestionRequest) -> Any:
         question,
         actor=user,
         body=(
-            f"A new contingent-approval question has been opened.\n"
+            f"A new contingent approval question has been opened. "
+            f"VOTE ONLY ON THE CAP WEBSITE. Email replies, including +1, do not count.\n"
             f"\n"
             f"Title:        {question.title}\n"
             f"Approval:     {question.approval_type}\n"
