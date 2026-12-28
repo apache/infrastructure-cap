@@ -52,7 +52,7 @@ def _past_iso(minutes: int = 5) -> str:
 
 
 async def test_submit_vote_response_happy_path(app, stub_session, seed_questions, captured_emails):
-    [qid] = seed_questions(app, count=1, approval_type="majority_approval")
+    [qid] = seed_questions(app, count=1, request_id="req_1", approval_type="majority_approval")
     client = app.test_client()
     response = await client.post(
         f"/api/question/{qid}/responses",
@@ -82,9 +82,9 @@ async def test_submit_vote_response_happy_path(app, stub_session, seed_questions
 
     assert len(captured_emails) == 1
     mail = captured_emails[-1]
-    assert mail["subject"].startswith("[CAP] Re ")
+    assert mail["subject"] == f"Re: [CAP] Vote #{qid}: Question 0"
     assert mail["thread_start"] is False
-    assert mail["thread_key"] == f"cap-question-{qid}"
+    assert mail["thread_key"] == "cap-req_1"
 
 
 async def test_submit_lazy_consensus_objection(app, stub_session, seed_questions, captured_emails):

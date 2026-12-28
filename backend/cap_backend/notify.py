@@ -61,18 +61,12 @@ def recipient_for(question: Question | Any, *, debug_recipient: str | None = Non
 def _subject_for(event: NotificationEvent, question: Question | Any) -> str:
     qid = question.question_id
     title = getattr(question, "title", "")
-    prefixes = {
-        "created": "[CAP] Vote",
-        "edited": "[CAP] Updated",
-        "resolved": "[CAP] Resolved",
-        "closed": "[CAP] Withdrawn",
-        "response": "[CAP] Re",
-    }
-    return f"{prefixes[event]} #{qid}: {title}"
+    subject = f"[CAP] Vote #{qid}: {title}"
+    return subject if event == "created" else f"Re: {subject}"
 
 
 def _thread_key_for(question: Question | Any) -> str:
-    return f"cap-question-{question.question_id}"
+    return f"cap-{question.request_id}"
 
 
 def _send_mail(**kwargs: Any) -> None:

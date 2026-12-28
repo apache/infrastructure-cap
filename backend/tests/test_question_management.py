@@ -354,7 +354,8 @@ async def test_patch_question_by_requester(app, stub_session, seed_questions, ca
 
     assert len(captured_emails) == 1
     assert captured_emails[0]["recipient"] == "dev@seapony.apache.org"
-    assert "updated" in captured_emails[0]["subject"].lower()
+    assert captured_emails[0]["subject"] == f"Re: [CAP] Vote #{qid}: Renamed"
+    assert "The following fields were changed" in captured_emails[0]["message"]
 
 
 async def test_patch_question_forbidden_for_other_user(app, as_user, seed_questions):
@@ -421,7 +422,8 @@ async def test_delete_question_marks_removed(app, stub_session, seed_questions, 
 
     assert len(captured_emails) == 1
     assert captured_emails[0]["recipient"] == "dev@seapony.apache.org"
-    assert "withdrawn" in captured_emails[0]["subject"].lower()
+    assert captured_emails[0]["subject"] == f"Re: [CAP] Vote #{qid}: Question 0"
+    assert "was withdrawn" in captured_emails[0]["message"]
 
 
 async def test_delete_question_forbidden_for_other_user(app, as_user, seed_questions):
@@ -498,7 +500,8 @@ async def test_resolve_question_after_deadline_marks_outcome(
 
     assert captured_emails
     mail = captured_emails[-1]
-    assert "resolved" in mail["subject"].lower()
+    assert mail["subject"] == f"Re: [CAP] Vote #{qid}: Question 0"
+    assert "has been resolved" in mail["message"]
     assert "approved" in mail["message"].lower()
 
 
@@ -1013,6 +1016,7 @@ def test_notify_send_swallows_dispatch_failures(monkeypatch):
         project_id="seapony",
         is_private=False,
         question_id=42,
+        request_id="req_42",
         title="x",
     )
     user = AuthenticatedUser(uid="alice", fullname="Alice Example")
@@ -1030,7 +1034,9 @@ def test_notify_send_includes_uid_and_fullname(monkeypatch):
     captured: list[dict] = []
     monkeypatch.setattr(notify, "_send_mail", lambda **kw: captured.append(kw))
 
-    q = SimpleNamespace(project_id="seapony", is_private=False, question_id=7, title="x")
+    q = SimpleNamespace(
+        project_id="seapony", is_private=False, question_id=7, request_id="req_7", title="x"
+    )
     notify.send(
         "created",
         q,
