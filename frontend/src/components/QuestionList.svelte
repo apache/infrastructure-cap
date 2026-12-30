@@ -159,6 +159,12 @@
             b.question_id - a.question_id;
     });
 
+  // The list also retains answered and expired questions for reference.
+  // Count only questions still accepting responses in the Awaiting badge.
+  $: openAwaitingCount = awaiting.filter(
+    (q) => secondsRemaining(q.closes_at) > 0,
+  ).length;
+
   // "Recent activity": every question (open or closed) updated in the
   // past 14 days, as served by the backend's `recent` array. Project-
   // scoped per `inScope`. Sorted reverse-chronologically on the
@@ -212,7 +218,10 @@
         >
           <i class="fa-solid fa-inbox me-1"></i>
           Awaiting your response
-          <span class="badge bg-secondary ms-1">{awaiting.length}</span>
+          <span
+            class="badge bg-secondary ms-1"
+            title="Questions still accepting responses"
+          >{openAwaitingCount}</span>
         </button>
       </li>
     {/if}

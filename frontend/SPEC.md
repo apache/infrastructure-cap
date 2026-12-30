@@ -541,8 +541,9 @@ Within each tab:
   40-question list is nowhere in a 4-question one; a cursor left
   beyond the end by a shrinking list is clamped rather than rendering
   an empty page. Pagination is purely a display concern: the empty
-  state, the per-tab count badges, and the "Showing m-n of N (page i of
-  k)" line all count the full filtered list.
+  state and the "Showing m-n of N (page i of k)" line use the full filtered
+  list. The Awaiting badge counts questions still accepting responses,
+  while the Recent badge counts its full filtered list.
 - The rows are **bracketed by two identical controls**, one above and
   one below. Five question cards are taller than a laptop viewport, so
   a control only at the foot of the list is below the fold on first
