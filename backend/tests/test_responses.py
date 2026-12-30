@@ -484,3 +484,19 @@ async def test_get_question_includes_submitted_response(
     body = await detail.get_json()
     rids = [r["response_id"] for r in body["responses"]]
     assert new_rid in rids
+
+async def test_unchanged_response_does_not_create_another_record(app, stub_session, seed_questions, captured_emails):
+    [qid] = seed_questions(app, approval_type="majority_approval")
+    client = app.test_client()
+    payload = {"kind": "vote", "value": "+1"}
+    first = await client.post(f"/api/question/{qid}/responses", json=payload)
+    second = await client.post(f"/api/question/{qid}/responses", json=payload)
+    assert first.status_code == second.status_code == 201
+    assert (await first.get_json())["response_id"] == (await second.get_json())["response_id"]
+    assert len(_response_rows(app, qid)) == 1
+    assert len(captured_emails) == 1
+
+    changed = await client.post(f"/api/question/{qid}/responses", json={"kind": "vote", "value": "-1"})
+    assert changed.status_code == 201
+    assert len(_response_rows(app, qid)) == 2
+    assert len(captured_emails) == 2
