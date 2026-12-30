@@ -794,6 +794,13 @@ async def submit_response(question_id: int) -> Any:
     ):
         return jsonify({"error": "missing_veto_comment"}), 400
 
+    if (
+        submitted.kind == "lazy_consensus"
+        and submitted.objection
+        and not (submitted.comment or "").strip()
+    ):
+        return jsonify({"error": "missing_objection_comment"}), 400
+
     # is_veto snapshot (§9.7).
     is_veto = (
         question.approval_type == "unanimous_approval"

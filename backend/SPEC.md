@@ -1245,8 +1245,7 @@ server enforces the rules below at submission and resolution time.
   considered approved at the deadline provided no `-1` (or
   `LazyConsensusResponse` with `objection=True`) has been received
   during the voting window. Any objection, binding or not, blocks
-  approval; a comment explaining the objection is encouraged but
-  not server-enforced for non-binding objections.
+  approval; every objection must include a non-empty comment explaining it.
 
 `binding_scope` (section 7.2) widens or narrows the electorate every
 one of these rules counts: under `'committee'` the tallies are over the
@@ -1666,7 +1665,7 @@ comment cap, the veto comment requirement) in one place, immediately
 after the static shape check. The `400` body distinguishes the failure
 mode via `error` (`invalid_body`, `response_kind_mismatch`,
 `value_not_allowed`, `text_too_long`, `comment_too_long`,
-`missing_veto_comment`) so the UI can surface a
+`missing_veto_comment`, `missing_objection_comment`) so the UI can surface a
 specific message.
 
 ### 9.8 `GET /api/resolution/{question_id}`

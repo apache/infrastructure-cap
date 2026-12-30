@@ -484,3 +484,27 @@ async def test_get_question_includes_submitted_response(
     body = await detail.get_json()
     rids = [r["response_id"] for r in body["responses"]]
     assert new_rid in rids
+
+async def test_lazy_consensus_objection_requires_comment(app, stub_session, seed_questions):
+    [qid] = seed_questions(
+        app, count=1, approval_type="lazy_consensus",
+        response_option_json=json.dumps({"kind": "lazy_consensus", "allow_comment": False}),
+    )
+    client = app.test_client()
+    for comment in (None, "  "):
+        response = await client.post(
+            f"/api/question/{qid}/responses",
+            json={"kind": "lazy_consensus", "objection": True, "comment": comment},
+        )
+        assert response.status_code == 400
+        assert (await response.get_json())["error"] == "missing_objection_comment"
+    response = await client.post(
+        f"/api/question/{qid}/responses",
+        json={"kind": "lazy_consensus", "objection": False},
+    )
+    assert response.status_code == 201
+    response = await client.post(
+        f"/api/question/{qid}/responses",
+        json={"kind": "lazy_consensus", "objection": True, "comment": "Reason"},
+    )
+    assert response.status_code == 201

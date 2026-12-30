@@ -97,11 +97,15 @@
       };
     }
     if (ro.kind === "lazy_consensus") {
+      if (objection && !comment.trim()) {
+        commentError = "A comment is required when raising an objection.";
+        return null;
+      }
       commentError = null;
       return {
         kind: "lazy_consensus",
         objection,
-        comment: ro.allow_comment ? comment.trim() || null : null,
+        comment: ro.allow_comment || objection ? comment.trim() || null : null,
       };
     }
     return { kind: "free_text", text: freeText };
@@ -226,19 +230,20 @@
           Silence is assent. Submit with this box checked only if you object.
         </div>
       </div>
-      {#if question.response_option.allow_comment}
+      {#if question.response_option.allow_comment || objection}
         <div class="mb-3">
           <label class="form-label" for="resp-lc-comment"
-            >Comment <span class="text-muted">(optional)</span></label
+            >Comment {#if objection}<span class="text-danger">(required)</span>{:else}<span class="text-muted">(optional)</span>{/if}</label
           >
           <textarea
             id="resp-lc-comment"
             class="form-control"
-            class:is-invalid={commentTooLong}
+            class:is-invalid={commentError || commentTooLong}
             rows="4"
             maxlength={COMMENT_MAX_LENGTH}
             bind:value={comment}
           ></textarea>
+          {#if commentError}<div class="invalid-feedback">{commentError}</div>{/if}
           <div
             class="form-text text-end"
             class:text-danger={commentTooLong}
