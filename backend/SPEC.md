@@ -689,8 +689,9 @@ questions' notifications were already routed.
 
 Holds one row per submitted response. A voter may amend their response
 while the question is open; the table preserves history by appending a
-new row each time (queries pick the latest per `(question_id, voter)`
-using `MAX(created_at)`), and the audit log captures the same event.
+new row when the response changes (queries pick the last inserted row per
+`(question_id, voter)`), and the audit log captures the same event.
+An identical resubmission returns the existing response without another row.
 The polymorphic submitted payload is stored as JSON for the same
 reason `response_option_json` is on `questions`.
 
@@ -1645,6 +1646,8 @@ Submit a new response, or amend the caller's previous response.
   `question.respond` row to `audit_log` whose `response_id`
   matches the new row. Same transaction. After commit, an email
   notification is sent per section 11 (`event = "response"`).
+  An identical resubmission returns the existing response and produces no
+  additional audit entry or notification.
   Submitting a non-veto response after a previous veto from the
   same voter is how a veto is withdrawn (section 8.3.1); the
   server treats it as a normal append, no special endpoint or

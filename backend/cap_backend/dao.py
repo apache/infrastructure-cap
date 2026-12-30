@@ -324,10 +324,24 @@ def fetch_all_response_rows(conn: sqlite3.Connection, question_id: int) -> list[
                comment, is_binding, is_veto, created_at, updated_at
           FROM responses
          WHERE question_id = ?
-         ORDER BY created_at ASC, response_id ASC
+         ORDER BY rowid ASC
         """,
         (question_id,),
     ).fetchall()
+
+
+def fetch_latest_response(conn: sqlite3.Connection, question_id: int, voter: str) -> sqlite3.Row | None:
+    """Return the last inserted response for this voter."""
+    return conn.execute(
+        """
+        SELECT response_id, question_id, voter, response_kind, response_json,
+               comment, is_binding, is_veto, created_at, updated_at
+          FROM responses
+         WHERE question_id = ? AND voter = ?
+         ORDER BY rowid DESC LIMIT 1
+        """,
+        (question_id, voter),
+    ).fetchone()
 
 
 def latest_response_per_voter(rows: list[sqlite3.Row]) -> dict[str, sqlite3.Row]:

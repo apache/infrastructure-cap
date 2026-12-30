@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -824,6 +825,16 @@ async def submit_response(question_id: int) -> Any:
     async with db.write_lock:
         try:
             db.conn.execute("BEGIN IMMEDIATE")
+            latest = dao.fetch_latest_response(db.conn, question_id, user.uid)
+            if (
+                latest is not None
+                and json.loads(latest["response_json"]) == submitted.model_dump()
+                and bool(latest["is_binding"]) == is_binding
+                and bool(latest["is_veto"]) == is_veto
+            ):
+                stored = dao.row_to_stored_response(latest)
+                db.conn.execute("COMMIT")
+                return stored, 201, {"Location": f"/api/question/{question_id}/responses/{stored.response_id}"}
             dao.insert_response(
                 db.conn,
                 response_id=response_id,
