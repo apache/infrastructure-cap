@@ -19,6 +19,6 @@
     &middot;
     <a class="text-muted" href="https://www.apache.org/">The ASF</a>
     &middot;
-    <span>{config.PRODUCT_NAME} - Questions should be sent to: users@infra.apache.org</span>
+    <span>{config.PRODUCT_NAME} - Questions should be sent to: <a href="mailto:users@infra.apache.org">users@infra.apache.org</a></span>
   </div>
 </footer>
