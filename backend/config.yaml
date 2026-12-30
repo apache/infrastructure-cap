@@ -26,6 +26,10 @@ notifications:
   # production. Questions a role account files with
   # `"environment": "production"` bypass this redirect (SPEC §11.1).
   debug_recipient: ""
+  # Optional public mailing-list overrides keyed by project ID.
+  # Private questions always use the project's private list.
+  public_recipients: {}
+  # Example: {example: "example-dev@lists.apache.org"}
 
 # Trusted role accounts (SPEC §6.4.1). Each entry is keyed by the UID the
 # issued token will carry; `hash` is the SHA-256 hex digest of the role

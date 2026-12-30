@@ -68,6 +68,8 @@ class NotificationsSettings(BaseModel):
     # When set to a non-empty address, every notification email is redirected
     # there instead of the project list. Leave empty (or omit) in production.
     debug_recipient: str | None = None
+    # Operator-configured destinations for public questions only.
+    public_recipients: dict[str, str] = Field(default_factory=dict)
 
 
 class RoleAccount(BaseModel):

@@ -41,20 +41,27 @@ NotificationEvent = Literal[
 ]
 
 
-def recipient_for(question: Question | Any, *, debug_recipient: str | None = None) -> str:
+def recipient_for(
+    question: Question | Any,
+    *,
+    debug_recipient: str | None = None,
+    public_recipients: dict[str, str] | None = None,
+) -> str:
     """Return the mailing-list address for ``question``.
 
     If ``debug_recipient`` is a non-empty string, every notification is
     redirected there. Otherwise private questions go to
-    ``private@{project}.apache.org`` and everything else goes to
-    ``dev@{project}.apache.org``. The project component is taken verbatim
-    from ``question.project_id``.
+    ``private@{project}.apache.org``. Public questions use an operator
+    override when configured, or ``dev@{project}.apache.org`` otherwise.
+    The project component is taken from ``question.project_id``.
     """
     if debug_recipient:
         return debug_recipient
     project = question.project_id
     if getattr(question, "is_private", False):
         return f"private@{project}.apache.org"
+    if public_recipients and project in public_recipients:
+        return public_recipients[project]
     return f"dev@{project}.apache.org"
 
 
@@ -172,6 +179,7 @@ def send(
     actor: AuthenticatedUser | Any,
     body: str,
     debug_recipient: str | None = None,
+    public_recipients: dict[str, str] | None = None,
 ) -> bool:
     """Send a single notification email. Returns True on apparent success.
 
@@ -183,7 +191,9 @@ def send(
     is the durable record; email is a courtesy notification and must not
     roll back a successful state change.
     """
-    recipient = recipient_for(question, debug_recipient=debug_recipient)
+    recipient = recipient_for(
+        question, debug_recipient=debug_recipient, public_recipients=public_recipients
+    )
     subject = _subject_for(event, question)
     thread_key = _thread_key_for(question)
     is_thread_start = event == "created"

@@ -108,6 +108,7 @@ def _notify(
         actor=actor,
         body=body,
         debug_recipient=debug_recipient,
+        public_recipients=_settings().notifications.public_recipients,
     )
 
 
