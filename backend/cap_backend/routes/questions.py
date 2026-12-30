@@ -856,17 +856,16 @@ async def submit_response(question_id: int) -> Any:
     assert new_row is not None
     stored = dao.row_to_stored_response(new_row)
 
-    _notify(
-        "response",
-        question,
-        actor=user,
-        body=_summarize_response(
-            submitted,
-            voter=user.uid,
-            is_binding=is_binding,
-            is_veto=is_veto,
-        ),
+    response_body = _summarize_response(
+        submitted,
+        voter=user.uid,
+        is_binding=is_binding,
+        is_veto=is_veto,
     )
+    if submitted.kind == "vote":
+        response_body += f"\n\nQuestion description:\n{question.description}"
+
+    _notify("response", question, actor=user, body=response_body)
     return stored, 201, {"Location": f"/api/question/{question_id}/responses/{response_id}"}
 
 
