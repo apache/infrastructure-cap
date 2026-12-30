@@ -992,6 +992,19 @@ def test_notify_recipient_public_vs_private():
     assert recipient_for(private) == "private@seapony.apache.org"
 
 
+def test_public_notification_override_never_routes_private_questions():
+    from types import SimpleNamespace
+
+    from cap_backend.notify import recipient_for
+
+    public = SimpleNamespace(project_id="example", is_private=False)
+    private = SimpleNamespace(project_id="example", is_private=True)
+    routes = {"example": "example-dev@lists.apache.org"}
+    assert recipient_for(public, public_recipients=routes) == routes["example"]
+    assert recipient_for(private, public_recipients=routes) == "private@example.apache.org"
+    assert recipient_for(public, public_recipients=routes, debug_recipient="debug@example.org") == "debug@example.org"
+
+
 def test_notify_send_swallows_dispatch_failures(monkeypatch):
     """A failure inside asfpy.messaging.mail must NOT propagate.
 
